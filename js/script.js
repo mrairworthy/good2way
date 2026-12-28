@@ -1,9 +1,6 @@
 (() => {
   'use strict';
 
-  // Official good2way App Store listing.
-  const APP_STORE_URL = 'https://apps.apple.com/de/app/good2way/id6758906298';
-
   const header = document.querySelector('[data-header]');
   const menuToggle = document.querySelector('[data-menu-toggle]');
   const navLinks = document.querySelector('[data-nav-links]');
@@ -16,19 +13,23 @@
   window.addEventListener('scroll', updateHeader, { passive: true });
 
   if (menuToggle && navLinks) {
-    menuToggle.addEventListener('click', () => {
-      const isOpen = navLinks.classList.toggle('open');
+    const updateMenu = (isOpen) => {
+      navLinks.classList.toggle('open', isOpen);
       menuToggle.setAttribute('aria-expanded', String(isOpen));
       menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
-    });
+    };
 
+    menuToggle.addEventListener('click', () => updateMenu(!navLinks.classList.contains('open')));
     navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Open navigation');
-      });
+      link.addEventListener('click', () => updateMenu(false));
     });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+        updateMenu(false);
+        menuToggle.focus();
+      }
+    });
+    document.documentElement.classList.add('js-nav');
   }
 
   document.querySelectorAll('[data-current-year]').forEach((element) => {
@@ -50,21 +51,7 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
 
+    document.documentElement.classList.add('js-reveal');
     revealElements.forEach((element) => observer.observe(element));
-  } else {
-    revealElements.forEach((element) => element.classList.add('is-visible'));
   }
-
-  document.querySelectorAll('[data-app-store-link]').forEach((link) => {
-    if (APP_STORE_URL) {
-      link.href = APP_STORE_URL;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    } else {
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        document.querySelector('#download')?.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
-  });
 })();
